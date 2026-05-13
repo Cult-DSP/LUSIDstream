@@ -2,7 +2,7 @@
 
 This document is for coding agents or automated tools working in the `LUSIDstream` repository.
 
-LUSIDstream is a lightweight JavaScript reference implementation for sending and receiving LUSID frame metadata. It is distributed as a Git submodule, not as an npm package. It defines a stream packet contract, scene-file sender, receiver state cache, coordinate interpolation utilities, and simple transports.
+LUSIDstream is a lightweight JavaScript reference implementation for sending and receiving LUSID frame metadata. It is distributed as a Git submodule, not as a package registry artifact. It defines a stream packet contract, scene-file sender, receiver state cache, coordinate interpolation utilities, and simple transports.
 
 Do not treat this repository as the LUSID schema repository. Do not turn it into an audio engine, renderer, ADM parser, or package manager.
 
@@ -33,7 +33,7 @@ lusid-stream
 
 This project is consumed as a Git submodule.
 
-Do not design v1 around npm publishing.
+Do not design v1 around package registry publishing.
 
 A consuming project may include this repository like this:
 
@@ -45,7 +45,7 @@ git submodule update --init --recursive
 A consuming project should import files directly from the submodule path:
 
 ```js
-import { LusidFrameReceiver } from '../external/LUSIDstream/src/LusidFrameReceiver.js';
+import { LusidFrameReceiver } from '../external/LUSIDstream/src/LusidFrameReceiver.mjs';
 ```
 
 Internal development scripts may exist, but do not assume package registry distribution.
@@ -120,7 +120,7 @@ Do not add these to v1:
 - sample-accurate synchronization
 - network clock synchronization
 - full LUSID schema ownership
-- npm package publishing
+- package registry publishing
 - built-in slime mold generator
 - built-in browser viewer demo beyond minimal tests or examples
 
@@ -154,7 +154,7 @@ transports: JSONL stdout and WebSocket
 scene input: scene.lusid.json
 procedural generation: supported by packet API, implemented in separate demo repos
 C++ implementation: future work
-npm: do not publish for v1
+publish: do not publish for v1
 ```
 
 ## Required Repository Layout
@@ -169,28 +169,28 @@ LUSIDstream/
 ├── schema/
 │   └── lusid_stream_packet_v0.1.schema.json
 ├── src/
-│   ├── index.js
-│   ├── LusidScene.js
-│   ├── LusidTimeline.js
-│   ├── LusidFramePacket.js
-│   ├── LusidFrameSender.js
-│   ├── LusidFrameReceiver.js
-│   ├── interpolation.js
-│   ├── validation.js
+│   ├── index.mjs
+│   ├── LusidScene.mjs
+│   ├── LusidTimeline.mjs
+│   ├── LusidFramePacket.mjs
+│   ├── LusidFrameSender.mjs
+│   ├── LusidFrameReceiver.mjs
+│   ├── interpolation.mjs
+│   ├── validatePacket.mjs
 │   └── transports/
-│       ├── JsonlTransport.js
-│       └── WebSocketTransport.js
+│       ├── jsonl.mjs
+│       └── websocket.mjs
 ├── cli/
-│   └── lusid-stream.js
+│   └── lusid-stream.mjs
 ├── fixtures/
 │   └── simple_scene.lusid.json
 ├── examples/
 │   └── minimal-send-receive/
 └── tests/
-    ├── timeline.test.js
-    ├── packet.test.js
-    ├── receiver.test.js
-    └── interpolation.test.js
+  ├── timeline.test.mjs
+  ├── packet.test.mjs
+  ├── receiver.test.mjs
+  └── interpolation.test.mjs
 ```
 
 ## Packet Contract
@@ -526,7 +526,7 @@ JSONL writes one packet per line. Use it for debugging, tests, and script integr
 Example:
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport jsonl
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport jsonl
 ```
 
 ### WebSocket
@@ -534,7 +534,7 @@ node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport jsonl
 WebSocket is the main local live demo transport. It should support:
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
 ```
 
 A browser viewer should connect to:
@@ -543,7 +543,7 @@ A browser viewer should connect to:
 ws://localhost:9001
 ```
 
-Because this project is not distributed through npm in v1, avoid unnecessary runtime dependencies where feasible. If a dependency is required, document it clearly and do not frame it as package publishing.
+WebSocket transport should be local-only and dependency-free. Avoid third-party packages in v1.
 
 ## CLI Requirements
 
@@ -552,17 +552,17 @@ The CLI should be small and should call the core classes.
 Required commands:
 
 ```bash
-node cli/lusid-stream.js inspect scenes/scene.lusid.json
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport jsonl
-node cli/lusid-stream.js send scenes/scene.lusid.json --time 12.5 --transport jsonl
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
-node cli/lusid-stream.js receive --transport jsonl --print
+node cli/lusid-stream.mjs inspect scenes/scene.lusid.json
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport jsonl
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --time 12.5 --transport jsonl
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
+node cli/lusid-stream.mjs receive --transport jsonl --print
 ```
 
 Optional later:
 
 ```bash
-node cli/lusid-stream.js receive --transport websocket --port 9001 --print
+node cli/lusid-stream.mjs receive --transport websocket --port 9001 --print
 ```
 
 ## Demo Boundaries
@@ -611,16 +611,16 @@ Follow this order unless instructed otherwise.
 Implement:
 
 - `schema/lusid_stream_packet_v0.1.schema.json`
-- `src/LusidFramePacket.js`
-- `src/validation.js`
+- `src/LusidFramePacket.mjs`
+- `src/validatePacket.mjs`
 - packet tests
 
 ### Phase 2: Scene and Timeline
 
 Implement:
 
-- `src/LusidScene.js`
-- `src/LusidTimeline.js`
+- `src/LusidScene.mjs`
+- `src/LusidTimeline.mjs`
 - fixture scene
 - timeline tests
 
@@ -628,8 +628,8 @@ Implement:
 
 Implement:
 
-- `src/LusidFrameSender.js`
-- `src/transports/JsonlTransport.js`
+- `src/LusidFrameSender.mjs`
+- `src/transports/jsonl.mjs`
 - CLI send with `--transport jsonl`
 - CLI single-time send
 
@@ -637,7 +637,7 @@ Implement:
 
 Implement:
 
-- `src/LusidFrameReceiver.js`
+- `src/LusidFrameReceiver.mjs`
 - current state replacement
 - missing node drop behavior
 - history ring buffer
@@ -647,7 +647,7 @@ Implement:
 
 Implement:
 
-- `src/interpolation.js`
+- `src/interpolation.mjs`
 - `none`
 - `hold`
 - `linear`
@@ -657,7 +657,7 @@ Implement:
 
 Implement:
 
-- `src/transports/WebSocketTransport.js`
+- `src/transports/websocket.mjs`
 - CLI WebSocket sender
 - local browser connection support
 - end packet on scene completion
@@ -744,4 +744,4 @@ Do not implement these unless explicitly instructed:
 - Catmull-Rom
 - gain interpolation
 - custom host interpolation callbacks
-- npm publishing
+- package registry publishing

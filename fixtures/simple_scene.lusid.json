@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "duration": 2.0,
+  "sampleRate": 48000,
+  "timeUnit": "seconds",
+  "frames": [
+    {
+      "time": 0.0,
+      "nodes": [
+        {
+          "id": "a",
+          "type": "audio_object",
+          "cart": [0.0, 0.0, 0.0]
+        },
+        {
+          "id": "b",
+          "type": "audio_object",
+          "cart": [1.0, 0.0, 0.0]
+        }
+      ]
+    },
+    {
+      "time": 1.0,
+      "nodes": [
+        {
+          "id": "a",
+          "type": "audio_object",
+          "cart": [1.0, 0.0, 0.0]
+        },
+        {
+          "id": "b",
+          "type": "audio_object",
+          "cart": [1.0, 1.0, 0.0]
+        }
+      ]
+    },
+    {
+      "time": 2.0,
+      "nodes": [
+        {
+          "id": "a",
+          "type": "audio_object",
+          "cart": [2.0, 0.0, 0.0]
+        }
+      ]
+    }
+  ]
+}

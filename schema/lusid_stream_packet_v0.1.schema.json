@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lusid_stream_packet_v0.1.schema.json",
+  "title": "LUSID Stream Packet v0.1",
+  "type": "object",
+  "required": ["protocol", "protocolVersion", "packetType"],
+  "properties": {
+    "protocol": { "const": "lusid-stream" },
+    "protocolVersion": { "const": "0.1" },
+    "packetType": { "enum": ["frame", "end", "error", "status"] },
+    "lusidVersion": { "type": "string" },
+    "mode": { "enum": ["resolved", "raw"] },
+    "time": { "type": "number" },
+    "timeBasis": { "enum": ["scene", "live", "external"] },
+    "senderTime": { "type": "number" },
+    "frameIndex": { "type": "integer" },
+    "duration": { "type": "number" },
+    "timeUnit": { "type": "string" },
+    "sampleRate": { "type": "number" },
+    "nodes": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/node" }
+    },
+    "reason": { "type": "string" },
+    "message": { "type": "string" },
+    "errorCode": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "packetType": { "const": "frame" } },
+        "required": ["packetType"]
+      },
+      "then": {
+        "required": ["mode", "time", "timeBasis", "senderTime", "nodes"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "packetType": { "const": "end" } },
+        "required": ["packetType"]
+      },
+      "then": {
+        "required": ["reason", "time", "timeBasis", "senderTime"]
+      }
+    }
+  ],
+  "definitions": {
+    "node": {
+      "type": "object",
+      "required": ["id", "type"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string" },
+        "cart": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": { "type": "number" }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

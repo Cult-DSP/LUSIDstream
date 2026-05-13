@@ -134,7 +134,7 @@ The repository should be named:
 LUSIDstream
 ```
 
-LUSIDstream is distributed as a Git submodule, not as an npm package.
+LUSIDstream is distributed as a Git submodule, not as a package registry artifact.
 
 Example consuming repository layout:
 
@@ -158,10 +158,10 @@ git submodule update --init --recursive
 The implementation should use local imports from the submodule path:
 
 ```js
-import { LusidFrameReceiver } from '../external/LUSIDstream/src/LusidFrameReceiver.js';
+import { LusidFrameReceiver } from '../external/LUSIDstream/src/LusidFrameReceiver.mjs';
 ```
 
-No npm publishing should be assumed in v1. If development tooling uses npm scripts internally, that should not imply package distribution through npm.
+No package registry publishing should be assumed in v1.
 
 ## 6. Proposed Repository Layout
 
@@ -173,28 +173,28 @@ LUSIDstream/
 ├── schema/
 │   └── lusid_stream_packet_v0.1.schema.json
 ├── src/
-│   ├── index.js
-│   ├── LusidScene.js
-│   ├── LusidTimeline.js
-│   ├── LusidFramePacket.js
-│   ├── LusidFrameSender.js
-│   ├── LusidFrameReceiver.js
-│   ├── interpolation.js
-│   ├── validation.js
+│   ├── index.mjs
+│   ├── LusidScene.mjs
+│   ├── LusidTimeline.mjs
+│   ├── LusidFramePacket.mjs
+│   ├── LusidFrameSender.mjs
+│   ├── LusidFrameReceiver.mjs
+│   ├── interpolation.mjs
+│   ├── validatePacket.mjs
 │   └── transports/
-│       ├── JsonlTransport.js
-│       └── WebSocketTransport.js
+│       ├── jsonl.mjs
+│       └── websocket.mjs
 ├── cli/
-│   └── lusid-stream.js
+│   └── lusid-stream.mjs
 ├── fixtures/
 │   └── simple_scene.lusid.json
 ├── examples/
 │   └── minimal-send-receive/
 └── tests/
-    ├── timeline.test.js
-    ├── packet.test.js
-    ├── receiver.test.js
-    └── interpolation.test.js
+  ├── timeline.test.mjs
+  ├── packet.test.mjs
+  ├── receiver.test.mjs
+  └── interpolation.test.mjs
 ```
 
 The browser visualizer and slime mold demo should not live in this repository except for tiny minimal examples. They should be separate repositories:
@@ -377,7 +377,7 @@ The default v1 resolution behavior should be hold-based. At a requested time, se
 A fixed FPS sender emits packets at a target update rate:
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
 ```
 
 The sender increments `time` according to scene time and emits frame packets. It should not attempt sample-accurate scheduling in v1.
@@ -387,7 +387,7 @@ The sender increments `time` according to scene time and emits frame packets. It
 A sender should be able to emit a single packet at a requested time:
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --time 12.5 --mode resolved
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --time 12.5 --mode resolved
 ```
 
 This is useful for debugging and test fixtures.
@@ -572,13 +572,13 @@ JSONL transport writes one packet per line. This is the most inspectable and scr
 Example:
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport jsonl > stream.jsonl
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport jsonl > stream.jsonl
 ```
 
 JSONL receive mode:
 
 ```bash
-cat stream.jsonl | node cli/lusid-stream.js receive --transport jsonl --print
+cat stream.jsonl | node cli/lusid-stream.mjs receive --transport jsonl --print
 ```
 
 ### 11.3 WebSocket Transport
@@ -588,7 +588,7 @@ WebSocket transport is the main v1 live demo transport. It supports a local send
 Example sender:
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
 ```
 
 A browser demo can connect to:
@@ -597,7 +597,7 @@ A browser demo can connect to:
 ws://localhost:9001
 ```
 
-Because LUSIDstream is not an npm-distributed package, the implementation should avoid unnecessary runtime dependencies where feasible. If a WebSocket server dependency is used during implementation, it must be clearly documented and must not imply npm package distribution. A zero-dependency Node.js WebSocket server adapter is preferred if practical.
+Because LUSIDstream is not distributed via a package registry, the WebSocket server should remain dependency-free and local-only. Do not add third-party WebSocket packages in v1.
 
 ### 11.4 Future Transports
 
@@ -746,7 +746,7 @@ receiver.onFrame((packet) => {
 receiver.receive(packet);
 ```
 
-### 12.7 `interpolation.js`
+### 12.7 `interpolation.mjs`
 
 Responsibilities:
 
@@ -755,7 +755,7 @@ Responsibilities:
 - preserve non-coordinate fields from the nearest or earlier packet
 - avoid modifying input packet objects in place
 
-### 12.8 `validation.js`
+### 12.8 `validatePacket.mjs`
 
 Responsibilities:
 
@@ -774,31 +774,31 @@ The CLI should be small and should wrap the core JS classes.
 ### 13.1 Send a Scene Over WebSocket
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport websocket --port 9001
 ```
 
 ### 13.2 Send a Scene as JSONL
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --fps 60 --transport jsonl
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --fps 60 --transport jsonl
 ```
 
 ### 13.3 Emit One Packet at a Specific Time
 
 ```bash
-node cli/lusid-stream.js send scenes/scene.lusid.json --time 12.5 --mode resolved --transport jsonl
+node cli/lusid-stream.mjs send scenes/scene.lusid.json --time 12.5 --mode resolved --transport jsonl
 ```
 
 ### 13.4 Receive and Print
 
 ```bash
-node cli/lusid-stream.js receive --transport websocket --port 9001 --print
+node cli/lusid-stream.mjs receive --transport jsonl --print
 ```
 
 ### 13.5 Inspect a Scene
 
 ```bash
-node cli/lusid-stream.js inspect scenes/scene.lusid.json
+node cli/lusid-stream.mjs inspect scenes/scene.lusid.json
 ```
 
 The inspect command should print:
@@ -981,7 +981,7 @@ LUSIDstream v1 should not include:
 - bidirectional scene editing
 - network clock synchronization
 - sample-accurate timing
-- package publishing through npm
+- package registry publishing
 - C++ implementation
 - gain interpolation
 - slerp
