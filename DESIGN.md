@@ -30,6 +30,7 @@ frame data. It is intended to be embedded as a Git submodule in other projects.
 
 - scene playback uses timeBasis = scene
 - the sender uses wall-clock time to emit packets at a fixed FPS
+- wall-clock seconds are converted to scene time using timeUnit (samples require sampleRate)
 - timeline resolution is hold-based and clamps to the first and last frame
 
 ## Send mode

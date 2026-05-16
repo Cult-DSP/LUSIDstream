@@ -32,3 +32,17 @@ test("LusidTimeline creates packets", () => {
   assert.equal(packet.time, 0.75);
   assert.equal(packet.nodes.length, 2);
 });
+
+test("LusidTimeline converts seconds to sample time", () => {
+  const sampleScene = LusidScene.fromObject({
+    version: "1.0",
+    timeUnit: "samples",
+    sampleRate: 48000,
+    frames: [
+      { time: 0, nodes: [] },
+      { time: 48000, nodes: [] },
+    ],
+  });
+  const sampleTimeline = new LusidTimeline(sampleScene);
+  assert.equal(sampleTimeline.toSceneTime(1), 48000);
+});

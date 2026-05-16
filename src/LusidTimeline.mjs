@@ -1,11 +1,33 @@
 import { LusidFramePacket } from "./LusidFramePacket.mjs";
 
+const TIME_UNIT_SECONDS = new Set(["seconds", "s"]);
+const TIME_UNIT_MILLISECONDS = new Set(["milliseconds", "ms"]);
+const TIME_UNIT_SAMPLES = new Set(["samples", "samp"]);
+
+function normalizeTimeUnit(value) {
+  if (!value) {
+    return "seconds";
+  }
+  if (TIME_UNIT_SECONDS.has(value)) {
+    return "seconds";
+  }
+  if (TIME_UNIT_MILLISECONDS.has(value)) {
+    return "milliseconds";
+  }
+  if (TIME_UNIT_SAMPLES.has(value)) {
+    return "samples";
+  }
+  return value;
+}
+
 export class LusidTimeline {
   constructor(scene) {
     if (!scene) {
       throw new Error("LusidTimeline requires a LusidScene.");
     }
     this._scene = scene;
+    this._timeUnit = normalizeTimeUnit(scene.getTimeUnit());
+    this._sampleRate = scene.getSampleRate();
     const frames = Array.isArray(scene.getFrames()) ? scene.getFrames() : [];
     this._frames = frames.slice().sort((a, b) => a.time - b.time);
   }
@@ -16,6 +38,31 @@ export class LusidTimeline {
 
   getDuration() {
     return this._scene.getDuration();
+  }
+
+  getTimeUnit() {
+    return this._timeUnit;
+  }
+
+  getSampleRate() {
+    return this._sampleRate;
+  }
+
+  toSceneTime(seconds) {
+    this._validateTime(seconds);
+    if (this._timeUnit === "seconds") {
+      return seconds;
+    }
+    if (this._timeUnit === "milliseconds") {
+      return seconds * 1000;
+    }
+    if (this._timeUnit === "samples") {
+      if (!Number.isFinite(this._sampleRate) || this._sampleRate <= 0) {
+        throw new Error("sampleRate is required when timeUnit is samples.");
+      }
+      return seconds * this._sampleRate;
+    }
+    return seconds;
   }
 
   getFrameAtOrBefore(time) {

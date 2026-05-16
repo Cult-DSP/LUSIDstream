@@ -63,20 +63,22 @@ export class LusidFrameSender {
   }
 
   _tick() {
-    const elapsed = (Date.now() - this._startTime) / 1000;
-    const duration = this._timeline.getDuration();
-    if (Number.isFinite(duration) && elapsed > duration) {
-      this._sendEnd(duration);
+    const elapsedSeconds = (Date.now() - this._startTime) / 1000;
+    const durationSeconds = this._timeline.getDuration();
+    if (Number.isFinite(durationSeconds) && elapsedSeconds > durationSeconds) {
+      const endTime = this._timeline.toSceneTime(durationSeconds);
+      this._sendEnd(endTime);
       this.stop();
       return;
     }
-    this.sendOnce(elapsed);
+    const sceneTime = this._timeline.toSceneTime(elapsedSeconds);
+    this.sendOnce(sceneTime);
   }
 
-  _sendEnd(duration) {
+  _sendEnd(sceneTime) {
     const packet = LusidFramePacket.end({
       reason: "scene-complete",
-      time: duration ?? 0,
+      time: sceneTime ?? 0,
       timeBasis: this._timeBasis,
       senderTime: Date.now() / 1000,
     });

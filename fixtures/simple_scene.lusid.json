@@ -8,12 +8,12 @@
       "time": 0.0,
       "nodes": [
         {
-          "id": "a",
+          "id": "11.1",
           "type": "audio_object",
           "cart": [0.0, 0.0, 0.0]
         },
         {
-          "id": "b",
+          "id": "12.1",
           "type": "audio_object",
           "cart": [1.0, 0.0, 0.0]
         }
@@ -23,12 +23,12 @@
       "time": 1.0,
       "nodes": [
         {
-          "id": "a",
+          "id": "11.1",
           "type": "audio_object",
           "cart": [1.0, 0.0, 0.0]
         },
         {
-          "id": "b",
+          "id": "12.1",
           "type": "audio_object",
           "cart": [1.0, 1.0, 0.0]
         }
@@ -38,7 +38,7 @@
       "time": 2.0,
       "nodes": [
         {
-          "id": "a",
+          "id": "11.1",
           "type": "audio_object",
           "cart": [2.0, 0.0, 0.0]
         }

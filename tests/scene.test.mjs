@@ -16,3 +16,15 @@ test("LusidScene loads fixture", () => {
   assert.equal(scene.getFrameCount(), 3);
   assert.equal(scene.getFrame(1).time, 1.0);
 });
+
+test("LusidScene validates fixture in strict mode", () => {
+  const scene = LusidScene.fromFile(fixturePath);
+  const result = scene.validate({ strict: true });
+  assert.equal(result.valid, true);
+});
+
+test("LusidScene can validate on load", () => {
+  assert.doesNotThrow(() => {
+    LusidScene.fromFile(fixturePath, { validate: true, strict: true });
+  });
+});

@@ -113,6 +113,31 @@ The WebSocket transport is a local demo helper, not a hardened public server.
 - optional ring buffer keeps the last N frames
 - interpolation methods: none, hold, linear (cart only)
 
+## Time units
+
+LUSID scene frames use `timeUnit`. LUSIDstream treats sender wall-clock time as
+seconds and converts it to scene time for frame lookup and packet `time`.
+
+If `timeUnit` is `samples` or `samp`, `sampleRate` is required for conversion.
+
+When calling `LusidFrameSender.sendOnce()` or `LusidTimeline.createFramePacket()`
+directly, pass time in scene units (already converted).
+
+## Scene validation (optional)
+
+You can validate scene objects against LUSID rules before streaming:
+
+```js
+import { LusidScene, validateScene } from "../external/LUSIDstream/src/index.mjs";
+
+const scene = LusidScene.fromFile("scene.lusid.json", {
+  validate: true,
+  strict: true,
+});
+
+const result = validateScene(sceneObject, { strict: true });
+```
+
 ## Tests
 
 ```bash
